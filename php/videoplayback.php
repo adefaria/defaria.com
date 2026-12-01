@@ -234,6 +234,23 @@ if (isset($_GET['ajax'])) {
             border-color: #dc3545;
         }
 
+        .speed-select {
+            height: 22px;
+            padding: 0 6px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            background: #fff;
+            color: #333;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        body.dark-mode .speed-select {
+            background: #2b2b2b;
+            color: #ddd;
+            border-color: #444;
+        }
+
         .mark-val {
             font-family: monospace;
             padding: 2px 6px;
@@ -513,6 +530,14 @@ if (isset($_GET['ajax'])) {
             Your browser does not support the video tag.
         </video>
         <div class="loop-markers" id="loop-markers">
+            <select id="playback-speed" class="speed-select" title="Playback Speed">
+                <option value="1">1.0x</option>
+                <option value="0.9">0.9x</option>
+                <option value="0.8">0.8x</option>
+                <option value="0.7">0.7x</option>
+                <option value="0.6">0.6x</option>
+                <option value="0.5">0.5x</option>
+            </select>
             <span><a href="#" class="mark-link" id="btn-mark-a" title="Set Mark A (A)"><span class="mark-label">Mark A:</span></a> <span id="mark-a" class="mark-val">not set</span></span>
             <span><a href="#" class="mark-link" id="btn-mark-b" title="Set Mark B (B)"><span class="mark-label">Mark B:</span></a> <span id="mark-b" class="mark-val">not set</span></span>
             <button type="button" id="clear-loop-button" class="clear-btn" title="Clear A-B Loop (C)">Clear</button>
@@ -547,6 +572,17 @@ if (isset($_GET['ajax'])) {
         }
 
         const videoID = document.getElementById('video');
+        const speedSelect = document.getElementById('playback-speed');
+        if (speedSelect && videoID) {
+            const applyVideoSpeed = () => {
+                const rate = parseFloat(speedSelect.value) || 1.0;
+                videoID.playbackRate = rate;
+                if ('preservesPitch' in videoID) videoID.preservesPitch = true;
+            };
+            speedSelect.addEventListener('change', applyVideoSpeed);
+            videoID.addEventListener('loadedmetadata', applyVideoSpeed);
+            applyVideoSpeed();
+        }
         const titleEl = document.getElementById('media-title');
         const descEl = document.getElementById('media-description');
         const prevBtn = document.getElementById('prev-button');
