@@ -149,6 +149,13 @@ function log_playback($msg, $ip)
 
 $isPreview = isPreviewBot();
 
+// Block automated scrapers/empty User-Agents and foreign referers before serving or notifying
+if (isScraperOrBot() || !hasValidReferer(true)) {
+    http_response_code(403);
+    echo "Access denied.";
+    exit;
+}
+
 // Check if the download parameter is set in $_GET
 if (isset($download)) {
     $filename = urldecode($_GET['download']);
@@ -289,7 +296,10 @@ if (!$me && !$isPreview) {
     $subject = str_replace($IPAddr, $displayIP, $subject);
     $msg = str_replace("REMOTE_ADDR: $_SERVER[REMOTE_ADDR]", "REMOTE_ADDR: $displayIP", $msg);
 
-    mail("andrew@defaria.com", $subject, $msg, $headers);
+    // Only send email notifications when the request has a valid, non-empty site referer
+    if (hasValidReferer(false)) {
+        mail("andrew@defaria.com", $subject, $msg, $headers);
+    }
 } // if
 
 exit;

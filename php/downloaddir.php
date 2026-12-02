@@ -1,6 +1,7 @@
 <?php
 
 require_once realpath(__DIR__ . '/media_functions.php');
+require_once realpath(__DIR__ . '/ip_mapping.php');
 
 const audioImg = "/icons/sound2.gif";
 const videoImg = "/icons/movie.gif";
@@ -513,6 +514,11 @@ if ($directory === realpath(documentRoot)) {
 
 // Handle file downloads.
 if (isset($_GET['download'])) {
+    if (isScraperOrBot() || !hasValidReferer(true)) {
+        http_response_code(403);
+        echo "Access denied.";
+        exit;
+    }
     $fileToDownload = documentRoot . '/' . ltrim($_GET['download'], '/');
     // Sanitize the file path to prevent directory traversal.
     $realFileToDownload = realpath($fileToDownload);

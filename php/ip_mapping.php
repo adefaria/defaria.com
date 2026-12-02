@@ -61,6 +61,75 @@ if (!function_exists('isPreviewBot')) {
 }
 
 /**
+ * Checks if the current HTTP request comes from an automated scraper, crawler, or empty User-Agent.
+ * Social link-preview bots (handled by isPreviewBot) are excluded so link previews continue to work.
+ *
+ * @return bool True if the request appears to be a non-preview bot or scraper.
+ */
+if (!function_exists('isScraperOrBot')) {
+    function isScraperOrBot(): bool
+    {
+        if (isPreviewBot()) {
+            return false;
+        }
+
+        $ua = trim($_SERVER['HTTP_USER_AGENT'] ?? '');
+        if ($ua === '') {
+            return true;
+        }
+
+        $pattern = '/(?:'
+            . 'bot\b|crawler|spider|scraper|'
+            . '\bcurl\b|\bwget\b|python-requests|python-urllib|httpx|aiohttp|'
+            . 'Go-http-client|libwww-perl|Scrapy|node-fetch|axios\/|undici|'
+            . 'HeadlessChrome|PhantomJS|'
+            . 'Bytespider|GPTBot|ChatGPT-User|OAI-SearchBot|ClaudeBot|anthropic-ai|PerplexityBot|'
+            . 'Googlebot|bingbot|YandexBot|DuckDuckBot|AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|DataForSeoBot'
+            . ')/i';
+
+        return preg_match($pattern, $ua) === 1;
+    }
+}
+
+/**
+ * Validates the HTTP_REFERER header against allowed site hostnames.
+ *
+ * @param bool $allowEmpty Whether to treat an empty/missing Referer as valid.
+ * @return bool True if the Referer is valid (or empty when $allowEmpty is true).
+ */
+if (!function_exists('hasValidReferer')) {
+    function hasValidReferer(bool $allowEmpty = true): bool
+    {
+        $referer = trim($_SERVER['HTTP_REFERER'] ?? '');
+        if ($referer === '') {
+            return $allowEmpty;
+        }
+
+        $host = parse_url($referer, PHP_URL_HOST);
+        if (!$host) {
+            return false;
+        }
+        $host = strtolower($host);
+
+        $serverHost = strtolower(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? ''));
+        $allowedExact = array_filter([
+            'defaria.com',
+            'www.defaria.com',
+            'earth.defariahome.com',
+            'localhost',
+            '127.0.0.1',
+            $serverHost,
+        ]);
+
+        if (in_array($host, $allowedExact, true)) {
+            return true;
+        }
+
+        return str_ends_with($host, '.defaria.com') || str_ends_with($host, '.defariahome.com');
+    }
+}
+
+/**
  * Loads the IP mapping from the specified file.
  *
  * @param string $filePath The path to the IP mapping file.
