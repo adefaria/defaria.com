@@ -149,8 +149,8 @@ function log_playback($msg, $ip)
 
 $isPreview = isPreviewBot();
 
-// Block automated scrapers/empty User-Agents and foreign referers before serving or notifying
-if (isScraperOrBot() || !hasValidReferer(true)) {
+// Block automated scrapers and empty/foreign referers before serving or notifying
+if (isScraperOrBot() || !hasValidReferer(false)) {
     http_response_code(403);
     echo "Access denied.";
     exit;

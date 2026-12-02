@@ -514,7 +514,7 @@ if ($directory === realpath(documentRoot)) {
 
 // Handle file downloads.
 if (isset($_GET['download'])) {
-    if (isScraperOrBot() || !hasValidReferer(true)) {
+    if (isScraperOrBot() || !hasValidReferer(false)) {
         http_response_code(403);
         echo "Access denied.";
         exit;
