@@ -296,10 +296,7 @@ if (!$me && !$isPreview) {
     $subject = str_replace($IPAddr, $displayIP, $subject);
     $msg = str_replace("REMOTE_ADDR: $_SERVER[REMOTE_ADDR]", "REMOTE_ADDR: $displayIP", $msg);
 
-    // Only send email notifications when the request has a valid, non-empty site referer
-    if (hasValidReferer(false)) {
-        mail("andrew@defaria.com", $subject, $msg, $headers);
-    }
+    mail("andrew@defaria.com", $subject, $msg, $headers);
 } // if
 
 exit;
