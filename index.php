@@ -370,8 +370,8 @@
         page = '/upload.php' + queryString;
       } else if (route === 'ytdownload' || route === 'yt') {
         page = '/yt/?bypass=true';
-      } else if (route === 'spleeter') {
-        page = 'https://spleeter.defariahome.com';
+      } else if (route === 'uvr' || route === 'spleeter') {
+        page = '/uvr-app/?bypass=true';
       } else if (route.toLowerCase() === 'rr') {
         page = '/rr/?bypass=true';
       } else if (route.toLowerCase() === 'rockready') {
@@ -451,7 +451,7 @@
           } else if (tabPath === 'music') {
             if (['band', 'cos', 'bottomsup', 'bottomingout', 'arm', 'songbook', 'songs', 'nj80'].includes(route.split('/')[0].toLowerCase())) isActive = true;
           } else if (tabPath === 'projects') {
-            if (['upload', 'ytdownload', 'yt', 'spleeter', 'speak', 'callbouncer'].includes(route)) isActive = true;
+            if (['upload', 'ytdownload', 'yt', 'uvr', 'spleeter', 'speak', 'callbouncer'].includes(route)) isActive = true;
           } else if (tabPath === 'misc') {
             if (['broadcom', 'ibm', 'sanmelia', 'wellsfargo', 'webmonitor', 'wk'].includes(route)) isActive = true;
           }

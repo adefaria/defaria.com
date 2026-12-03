@@ -6,7 +6,7 @@ $project_links = [
     ['title' => 'CallBouncer', 'url' => '/callbouncer', 'target' => '_top', 'desc' => '100% offline Android call firewall with wildcard, RegEx, and international country code blocking.'],
     ['title' => 'Upload', 'url' => '/upload', 'target' => '_top', 'desc' => 'File upload utility.', 'requires_login' => true],
     ['title' => 'YouTube Download', 'url' => '/ytdownload', 'target' => '_top', 'desc' => 'Download videos from YouTube.', 'requires_login' => true],
-    ['title' => 'Spleeter', 'url' => '/spleeter', 'target' => '_top', 'desc' => 'AI source separation tool.', 'requires_login' => true]
+    ['title' => "Andrew's Stem Splitter", 'url' => '/uvr', 'target' => '_top', 'desc' => 'AI stem separation tool powered by Ultimate Vocal Remover (UVR5).', 'requires_login' => true]
 ];
 ?>
 

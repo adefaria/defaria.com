@@ -188,7 +188,6 @@ EXPLICIT_PRIVATE_PATHS = [
     "/ytdownload/",
     "/yt",
     "/yt/",
-    "/spleeter",
     "/webmonitor",
     "/php/logviewer.php",
     "/jobhunt",
