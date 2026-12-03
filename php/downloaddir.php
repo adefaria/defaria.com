@@ -3,11 +3,6 @@
 require_once realpath(__DIR__ . '/media_functions.php');
 require_once realpath(__DIR__ . '/ip_mapping.php');
 
-const audioImg = "/icons/sound2.gif";
-const videoImg = "/icons/movie.gif";
-const binaryImg = '/icons/binary.gif';
-const imageImg = '/icons/image2.gif';
-const dirImg = '/icons/dir.gif';
 const documentRoot = '/web/';
 const realDocumentRoot = '/web';
 const tmpDirectory = '/web/tmp';
@@ -17,31 +12,68 @@ function debug($message)
     echo "<font color='red'>DEBUG:</font> $message</font><br>";
 }
 
-function determineType(string $filename): ?string
+/**
+ * Determines the icon type key for a given file or directory path.
+ *
+ * @param string $filename The full path to the file or directory.
+ * @return string One of 'dir', 'audio', 'video', 'image', or 'binary'.
+ */
+function determineType(string $filename): string
 {
     if (is_dir($filename)) {
-        return dirImg;
+        return 'dir';
     }
 
     $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
 
-    $audioExtensions = ['mp3', 'wav', 'ogg', 'aac', 'flac', 'm4a'];
-    $videoExtensions = ['mp4', 'avi', 'mkv', 'mov', 'webm', 'flv', 'wmv', 'ogv'];
-    $imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'];
+    $extensionMap = [
+        'audio' => ['mp3', 'wav', 'ogg', 'aac', 'flac', 'm4a'],
+        'video' => ['mp4', 'avi', 'mkv', 'mov', 'webm', 'flv', 'wmv', 'ogv'],
+        'image' => ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'],
+    ];
 
-    if (in_array($extension, $audioExtensions)) {
-        return audioImg;
+    foreach ($extensionMap as $type => $extensions) {
+        if (in_array($extension, $extensions, true)) {
+            return $type;
+        }
     }
 
-    if (in_array($extension, $videoExtensions)) {
-        return videoImg;
-    }
+    return 'binary';
+}
 
-    if (in_array($extension, $imageExtensions)) {
-        return imageImg;
-    }
+/**
+ * Renders an inline SVG icon for the given file type.
+ *
+ * @param string $type One of 'dir', 'audio', 'video', 'image', or 'binary'.
+ * @return string The inline SVG markup.
+ */
+function renderTypeIcon(string $type): string
+{
+    $icons = [
+        'dir' => [
+            'title' => 'Directory',
+            'path' => '<path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/>',
+        ],
+        'audio' => [
+            'title' => 'Audio',
+            'path' => '<path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>',
+        ],
+        'video' => [
+            'title' => 'Video',
+            'path' => '<path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/>',
+        ],
+        'image' => [
+            'title' => 'Image',
+            'path' => '<path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>',
+        ],
+        'binary' => [
+            'title' => 'File',
+            'path' => '<path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>',
+        ],
+    ];
 
-    return binaryImg;
+    $icon = $icons[$type] ?? $icons['binary'];
+    return '<svg class="type-icon type-' . $type . '" viewBox="0 0 24 24" width="22" height="22" aria-label="' . $icon['title'] . '" role="img"><title>' . $icon['title'] . '</title>' . $icon['path'] . '</svg>';
 }
 
 /**
@@ -202,22 +234,24 @@ function generateDirectoryListing(string $directory, string $baseUrl, bool $show
         color: white !important;
         text-decoration: none !important;
     }
-    /* Default: Invert icons for visibility (White on Dark) */
-    .dark-mode img {
-        filter: invert(1);
+    /* Inline SVG type icons */
+    .type-icon {
+        vertical-align: middle;
+        display: inline-block;
     }
 
-    /* Exception: Directory icon looks good as is (Original colors) */
-    .dark-mode img[src*="dir.gif"] {
-        filter: none;
-    }
+    .type-dir { fill: #f4b400; }
+    .type-audio { fill: #008CBA; }
+    .type-video { fill: #7b1fa2; }
+    .type-image { fill: #388e3c; }
+    .type-binary { fill: #546e7a; }
 
-    /* Gold/Yellow for MP3 (Audio) and Binary */
-    .dark-mode img[src*="sound2.gif"],
-    .dark-mode img[src*="binary.gif"] {
-        /* Approximate Gold Color (#FFD700) from Black */
-        filter: invert(75%) sepia(70%) saturate(900%) hue-rotate(360deg) brightness(103%) contrast(105%);
-    }
+    /* Dark mode icon colors */
+    .dark-mode .type-dir { fill: #ffd54f; }
+    .dark-mode .type-audio,
+    .dark-mode .type-binary { fill: #FFD700; }
+    .dark-mode .type-video { fill: #ce93d8; }
+    .dark-mode .type-image { fill: #81c784; }
     </style>
     <script>
     function updateTheme() {
@@ -319,7 +353,7 @@ EOF;
         if (!empty(substr($parentDir, strlen(realDocumentRoot)))) {
             echo "<tr>";
             echo "<td><a href='?dir=" . urlencode(substr($parentDir, strlen(realDocumentRoot))) . "'>..</a></td>";
-            echo "<td class='type-column'><img src=\"" . dirImg . "\"></td>";
+            echo "<td class='type-column'>" . renderTypeIcon('dir') . "</td>";
             echo "<td class='size-column'></td>";
             // Conditionally add an empty cell for "Expires In"
             if ($directory === tmpDirectory) {
@@ -370,7 +404,7 @@ EOF;
         echo "</td>";
 
         // Display the type.
-        echo "<td class='type-column'><img src=\"" . determineType($fullPath) . "\"></td>";
+        echo "<td class='type-column'>" . renderTypeIcon(determineType($fullPath)) . "</td>";
 
         // Display the size.
         echo "<td class='size-column'>$size</td>";
