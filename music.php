@@ -9,7 +9,8 @@ $music_links = [
     ['title' => 'Cast of Shadows', 'url' => '/cos', 'target' => '_top', 'desc' => 'COS was perhaps my most successful band. We played Top 40 Dance music in the clubs of the South Bay Area and produced a CD of 10 original tunes'],
     ['title' => 'Bottoms Up', 'url' => '/bottomsup', 'target' => '_top', 'desc' => 'After COS I was in a band called Bottoms Up for a while.'],
     ['title' => 'Bottoming Out in Monterey', 'url' => '/bottomingout', 'desc' => 'One of Bottoms Up final performances at Doc Rickets in Monterey, CA. Captured on cassette from the sound board and preserved here.', 'target' => '_top'],
-    ['title' => 'ARM', 'url' => '/arm', 'desc' => 'Andrew, Rick and Michele - a little acoustic group doing some memorable songs.', 'target' => '_top']
+    ['title' => 'ARM', 'url' => '/arm', 'desc' => 'Andrew, Rick and Michele - a little acoustic group doing some memorable songs.', 'target' => '_top'],
+    ['title' => "Andrew's Stem Splitter", 'url' => '/uvr', 'target' => '_top', 'desc' => 'AI stem separation tool powered by Ultimate Vocal Remover (UVR5).', 'requires_login' => true]
 ];
 ?>
 
@@ -41,6 +42,12 @@ $music_links = [
                             viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                             <path
                                 d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7zm-2 16H5V5h7V3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7z" />
+                        </svg>
+                    <?php endif; ?>
+                    <?php if (!empty($link['requires_login'])): ?>
+                        <svg class="lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Requires Login" title="Requires Login">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                         </svg>
                     <?php endif; ?>
                 </h3>
