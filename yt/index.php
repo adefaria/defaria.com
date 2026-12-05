@@ -234,10 +234,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['video_url'])) {
             margin-bottom: 2rem;
         }
 
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
         input[type="text"] {
             width: 100%;
-            padding: 12px;
-            margin-bottom: 1rem;
+            padding: 12px 38px 12px 12px;
+            margin-bottom: 0;
+            box-sizing: border-box;
             border-radius: 8px;
             border: 1px solid var(--muted-color);
             background: var(--input-bg);
@@ -248,6 +254,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['video_url'])) {
         input[type="text"]:focus {
             outline: none;
             border-color: var(--google-blue);
+        }
+
+        .clear-btn {
+            display: none;
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            color: var(--muted-color);
+            border: none;
+            padding: 4px 8px;
+            font-size: 1.25rem;
+            line-height: 1;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .clear-btn:hover {
+            color: var(--text-color);
+            opacity: 1;
+        }
+
+        .clear-btn.visible {
+            display: block;
         }
 
         .buttons {
@@ -310,6 +341,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['video_url'])) {
             color: var(--text-color);
         }
 
+        .search-title a {
+            color: var(--text-color);
+            text-decoration: none;
+        }
+
+        .search-title a:hover {
+            color: var(--google-blue);
+            text-decoration: underline;
+        }
+
         #processing {
             display: none;
             text-align: center;
@@ -353,7 +394,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['video_url'])) {
             <?php endif; ?>
 
             <form action="index.php" method="post" id="download-form">
-                <input type="text" name="video_url" placeholder="Enter search string or YouTube Video Link" required>
+                <div class="input-wrapper">
+                    <input type="text" name="video_url" id="video-url" placeholder="Enter search string or YouTube Video Link" required>
+                    <button type="button" id="clear-input" class="clear-btn" aria-label="Clear search input" title="Clear">&times;</button>
+                </div>
                 <div class="buttons">
                     <button type="submit" name="download_type" value="video" id="download-video">Video</button>
                     <button type="submit" name="download_type" value="audio" id="download-audio">Audio</button>
@@ -380,13 +424,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['video_url'])) {
                     <h3>Search Results</h3>
                     <ul>
                         <?php foreach ($searchResults as $result): ?>
+                            <?php $videoHref = 'https://www.youtube.com/watch?v=' . urlencode($result['id']); ?>
                             <li class="search-item">
-                                <span class="search-title"><?= htmlspecialchars($result['title']) ?></span>
+                                <span class="search-title">
+                                    <a href="<?= htmlspecialchars($videoHref) ?>" target="_blank" rel="noopener noreferrer"><?= htmlspecialchars($result['title']) ?></a>
+                                </span>
                                 <div class="buttons" style="flex-shrink: 0; margin: 0;">
                                     <button type="button" id="download-video"
-                                        onclick="downloadFromSearch('https://www.youtube.com/watch?v=<?= $result['id'] ?>', 'video')">Video</button>
+                                        onclick="downloadFromSearch('<?= htmlspecialchars($videoHref) ?>', 'video')">Video</button>
                                     <button type="button" id="download-audio"
-                                        onclick="downloadFromSearch('https://www.youtube.com/watch?v=<?= $result['id'] ?>', 'audio')">Audio</button>
+                                        onclick="downloadFromSearch('<?= htmlspecialchars($videoHref) ?>', 'audio')">Audio</button>
                                 </div>
                             </li>
                         <?php endforeach; ?>
@@ -450,9 +497,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['video_url'])) {
             }
         });
 
+        var videoUrlInput = document.getElementById('video-url');
+        var clearInputBtn = document.getElementById('clear-input');
+
+        function updateClearButton() {
+            if (videoUrlInput.value.length > 0) {
+                clearInputBtn.classList.add('visible');
+            } else {
+                clearInputBtn.classList.remove('visible');
+            }
+        }
+
+        videoUrlInput.addEventListener('input', updateClearButton);
+        updateClearButton();
+
+        clearInputBtn.addEventListener('click', function () {
+            videoUrlInput.value = '';
+            updateClearButton();
+            videoUrlInput.focus();
+        });
+
         function downloadFromSearch(url, type) {
-            var form = document.getElementById('download-form');
-            form.querySelector('input[name="video_url"]').value = url;
+            videoUrlInput.value = url;
+            updateClearButton();
             if (type === 'video') {
                 document.getElementById('download-video').click();
             } else {
