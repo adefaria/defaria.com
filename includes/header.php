@@ -31,7 +31,28 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;700&family=Dancing+Script:wght@700&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/style.css?v=<?php echo filemtime(__DIR__ . '/../css/style.css'); ?>">
+    <script>
+        (function () {
+            var mode = null;
+            try { mode = localStorage.getItem('defaria_theme'); } catch (e) {}
+            if (!mode) {
+                try { mode = localStorage.getItem('user_theme_override'); } catch (e) {}
+            }
+            if (!mode) {
+                try {
+                    var match = document.cookie.match(/(^| )user_theme_override=([^;]+)/);
+                    if (match) mode = match[2];
+                } catch (e) {}
+            }
+            if (!mode) mode = 'system';
+            var effective = mode;
+            if (mode === 'system') {
+                effective = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+            }
+            document.documentElement.setAttribute('data-theme', effective);
+        })();
+    </script>
     <script language="JavaScript1.2" src="/JavaScript/UIUtils.js"
         type="text/javascript"></script>
     <script language="JavaScript1.2" src="/maps/JavaScript/CheckAddress.js"

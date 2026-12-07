@@ -47,15 +47,26 @@
 
   <!-- Theme Controls -->
   <div id="theme-toggle-wrapper">
-    <!-- Go to dark mode (Moon) - Visible in Light Mode -->
-    <button id="btn-to-dark" aria-label="Switch to dark theme"
-      class="nav-menu-item theme-toggle rounded-lg p-2 transition-colors active:scale-95 focus:outline-none"
-      type="button" style="display:none;">🌙</button>
-
-    <!-- Go to light mode (Sun) - Visible in Dark Mode -->
-    <button id="btn-to-light" aria-label="Switch to light theme"
-      class="nav-menu-item theme-toggle rounded-lg p-2 transition-colors active:scale-95 focus:outline-none"
-      type="button" style="display:none;">☀️</button>
+    <div class="theme-dropdown">
+      <button id="btn-theme-toggle" class="btn-theme icon-only" title="Theme Selection" type="button"
+        aria-haspopup="true" aria-expanded="false">
+        <span id="theme-icon">💻</span>
+      </button>
+      <div id="theme-menu" class="theme-menu" role="menu">
+        <button type="button" class="theme-menu-item" data-theme-val="light" role="menuitem">
+          <span>☀️</span> Light
+          <span class="check">✓</span>
+        </button>
+        <button type="button" class="theme-menu-item" data-theme-val="dark" role="menuitem">
+          <span>🌙</span> Dark
+          <span class="check">✓</span>
+        </button>
+        <button type="button" class="theme-menu-item" data-theme-val="system" role="menuitem">
+          <span>💻</span> System
+          <span class="check">✓</span>
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- Search Widget -->
@@ -185,66 +196,123 @@
       return null;
     }
 
-    // Theme Logic
-    function getPreferredTheme() {
-      const storedTheme = getStoredTheme();
-      if (storedTheme) return storedTheme;
-      // Fall back to system preference
-      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        return 'dark';
-      }
-      return 'light';
+    // Theme Logic (matches Jobhunt Light / Dark / System selector)
+    let currentThemeMode = 'system';
+
+    function getSystemTheme() {
+      return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
     }
 
-    const btnToDark = document.getElementById('btn-to-dark');
-    const btnToLight = document.getElementById('btn-to-light');
+    function setThemeMode(mode, save = true) {
+      if (mode !== 'light' && mode !== 'dark' && mode !== 'system') {
+        mode = 'system';
+      }
+      currentThemeMode = mode;
 
-    function setTheme(theme, save = false) {
-      document.documentElement.setAttribute('data-theme', theme);
       if (save) {
-        saveTheme(theme);
+        try { localStorage.setItem('defaria_theme', mode); } catch (e) {}
       }
 
-      // Update Buttons Visibility
-      if (theme === 'light') {
-        // In Light mode, we want to go to Dark (Moon)
-        if (btnToDark) btnToDark.style.display = 'block';
-        if (btnToLight) btnToLight.style.display = 'none';
+      let effectiveTheme = mode;
+      if (mode === 'system') {
+        effectiveTheme = getSystemTheme();
+        clearStoredTheme();
       } else {
-        // In Dark mode, we want to go to Light (Sun)
-        if (btnToDark) btnToDark.style.display = 'none';
-        if (btnToLight) btnToLight.style.display = 'block';
+        saveTheme(mode);
       }
+
+      document.documentElement.setAttribute('data-theme', effectiveTheme);
+
+      const iconEl = document.getElementById('theme-icon');
+      const btn = document.getElementById('btn-theme-toggle');
+      if (iconEl && btn) {
+        if (mode === 'system') {
+          iconEl.textContent = '💻';
+          btn.title = `Theme: System (${effectiveTheme}) - Click to change`;
+        } else if (mode === 'light') {
+          iconEl.textContent = '☀️';
+          btn.title = 'Theme: Light - Click to change';
+        } else {
+          iconEl.textContent = '🌙';
+          btn.title = 'Theme: Dark - Click to change';
+        }
+      }
+
+      document.querySelectorAll('.theme-menu-item').forEach(item => {
+        if (item.getAttribute('data-theme-val') === mode) {
+          item.classList.add('active');
+        } else {
+          item.classList.remove('active');
+        }
+      });
 
       // Sync Iframe using postMessage to bypass CORS
       if (iframe && iframe.contentWindow) {
-        iframe.contentWindow.postMessage({ type: 'themeChange', theme: theme, save: save }, '*');
+        iframe.contentWindow.postMessage({ type: 'themeChange', theme: effectiveTheme, save: mode !== 'system' }, '*');
       }
     }
 
+    function toggleThemeMenu() {
+      const menu = document.getElementById('theme-menu');
+      const btn = document.getElementById('btn-theme-toggle');
+      if (menu) {
+        const isOpen = menu.classList.toggle('active');
+        if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      }
+    }
+
+    function closeThemeMenu() {
+      const menu = document.getElementById('theme-menu');
+      const btn = document.getElementById('btn-theme-toggle');
+      if (menu) menu.classList.remove('active');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    const btnThemeToggle = document.getElementById('btn-theme-toggle');
+    if (btnThemeToggle) {
+      btnThemeToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleThemeMenu();
+      });
+    }
+
+    document.querySelectorAll('.theme-menu-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const mode = item.getAttribute('data-theme-val');
+        setThemeMode(mode, true);
+        closeThemeMenu();
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      const dropdown = document.querySelector('.theme-dropdown');
+      if (dropdown && !dropdown.contains(e.target)) {
+        closeThemeMenu();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeThemeMenu();
+      }
+    });
+
+    window.addEventListener('blur', closeThemeMenu);
+
     // Initial Theme Set
-    setTheme(getPreferredTheme());
+    let savedThemeMode = null;
+    try { savedThemeMode = localStorage.getItem('defaria_theme'); } catch (e) {}
+    if (!savedThemeMode) {
+      savedThemeMode = getStoredTheme() || 'system';
+    }
+    setThemeMode(savedThemeMode, false);
 
     // Listen for system theme changes
     if (window.matchMedia) {
-      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
-        // When the OS theme is explicitly changed by the user, we clear any manual website override
-        // so the website resumes tracking the system's preferred color scheme.
-        clearStoredTheme();
-        setTheme(e.matches ? 'dark' : 'light', false);
-      });
-    }
-
-    // Toggle Handler
-    if (btnToDark) {
-      btnToDark.addEventListener('click', () => {
-        setTheme('dark', true);
-      });
-    }
-
-    if (btnToLight) {
-      btnToLight.addEventListener('click', () => {
-        setTheme('light', true);
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        if (currentThemeMode === 'system') {
+          setThemeMode('system', false);
+        }
       });
     }
 
@@ -252,7 +320,7 @@
     iframe.addEventListener('load', () => {
       const theme = document.documentElement.getAttribute('data-theme');
       if (iframe.contentWindow) {
-        iframe.contentWindow.postMessage({ type: 'themeChange', theme: theme }, '*');
+        iframe.contentWindow.postMessage({ type: 'themeChange', theme: theme, save: currentThemeMode !== 'system' }, '*');
       }
     });
 

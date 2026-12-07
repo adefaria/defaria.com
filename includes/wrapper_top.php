@@ -44,15 +44,26 @@
 
     <!-- Theme Controls -->
     <div id="theme-toggle-wrapper">
-        <!-- Go to dark mode (Moon) - Visible in Light Mode -->
-        <button id="btn-to-dark" aria-label="Switch to dark theme"
-            class="nav-menu-item theme-toggle rounded-lg p-2 transition-colors active:scale-95 focus:outline-none"
-            type="button" style="display:none;">🌙</button>
-
-        <!-- Go to light mode (Sun) - Visible in Dark Mode -->
-        <button id="btn-to-light" aria-label="Switch to light theme"
-            class="nav-menu-item theme-toggle rounded-lg p-2 transition-colors active:scale-95 focus:outline-none"
-            type="button" style="display:none;">☀️</button>
+        <div class="theme-dropdown">
+            <button id="btn-theme-toggle" class="btn-theme icon-only" title="Theme Selection" type="button"
+                aria-haspopup="true" aria-expanded="false">
+                <span id="theme-icon">💻</span>
+            </button>
+            <div id="theme-menu" class="theme-menu" role="menu">
+                <button type="button" class="theme-menu-item" data-theme-val="light" role="menuitem">
+                    <span>☀️</span> Light
+                    <span class="check">✓</span>
+                </button>
+                <button type="button" class="theme-menu-item" data-theme-val="dark" role="menuitem">
+                    <span>🌙</span> Dark
+                    <span class="check">✓</span>
+                </button>
+                <button type="button" class="theme-menu-item" data-theme-val="system" role="menuitem">
+                    <span>💻</span> System
+                    <span class="check">✓</span>
+                </button>
+            </div>
+        </div>
     </div>
 
     <!-- Search Widget -->
