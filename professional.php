@@ -84,33 +84,6 @@ $professional_links = [
         'desc' => 'Mobile interface for the Mail Authorization and Permission System.',
         'target' => '_top'
     ],
-    [
-        'title' => 'AI Trader',
-        'url' => '/aitrader/',
-        'desc' => 'Autonomous portfolio management driven by AI catalyst analysis and systematic risk guardrails.',
-        'target' => '_top',
-        'requires_login' => true,
-        'icon_dark' => '/Icons/aitrader-dark.svg?v=20261116c',
-        'icon_light' => '/Icons/aitrader-light.svg?v=20261116c'
-    ],
-    [
-        'title' => 'Job Hunt',
-        'url' => '/jobhunt',
-        'desc' => 'Track and manage job opportunities, applications, and interview pipelines.',
-        'target' => '_top',
-        'requires_login' => true,
-        'icon_dark' => '/Icons/jobhunt-dark.svg?v=20261116c',
-        'icon_light' => '/Icons/jobhunt-light.svg?v=20261116c'
-    ],
-    [
-        'title' => 'Reach Out',
-        'url' => '/reachout',
-        'desc' => 'Professional networking, recruiter communications, and relationship management.',
-        'target' => '_top',
-        'requires_login' => true,
-        'icon_dark' => '/Icons/reachout-dark.svg?v=20261116c',
-        'icon_light' => '/Icons/reachout-light.svg?v=20261116c'
-    ],
 ];
 ?>
 

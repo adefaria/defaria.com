@@ -99,7 +99,7 @@
             <a href="/personal" class="tab-btn" id="tab-personal">Personal</a>
             <a href="/professional" class="tab-btn" id="tab-professional">Professional</a>
             <a href="/music" class="tab-btn" id="tab-music">Music</a>
-            <a href="/projects" class="tab-btn" id="tab-projects">Projects</a>
+            <a href="/aiprojects" class="tab-btn" id="tab-aiprojects">AI Projects</a>
             <a href="/blogs" class="tab-btn" id="tab-blogs">Blogs</a>
             <a href="/misc" class="tab-btn" id="tab-misc">Misc</a>
         </nav>

@@ -105,7 +105,7 @@
       <a href="/personal" class="tab-btn" id="tab-personal">Personal</a>
       <a href="/professional" class="tab-btn" id="tab-professional">Professional</a>
       <a href="/music" class="tab-btn" id="tab-music">Music</a>
-      <a href="/projects" class="tab-btn" id="tab-projects">Projects</a>
+      <a href="/aiprojects" class="tab-btn" id="tab-aiprojects">AI Projects</a>
       <a href="/blogs" class="tab-btn" id="tab-blogs">Blogs</a>
       <a href="/misc" class="tab-btn" id="tab-misc">Misc</a>
     </nav>
@@ -284,8 +284,8 @@
         page = '/personal.php' + queryString;
       } else if (route === 'professional') {
         page = '/professional.php' + queryString;
-      } else if (route === 'projects') {
-        page = '/projects.php' + queryString;
+      } else if (route === 'aiprojects' || route === 'projects') {
+        page = '/aiprojects.php' + queryString;
       } else if (route === 'speak') {
         page = '/speak.php' + queryString;
       } else if (route === 'callbouncer') {
@@ -450,10 +450,10 @@
             if (['contact', 'addresses', 'family', 'jokes', 'quotes', 'vette'].includes(route.split('/')[0].toLowerCase())) isActive = true;
           } else if (tabPath === 'music') {
             if (['band', 'cos', 'bottomsup', 'bottomingout', 'arm', 'songbook', 'songs', 'nj80'].includes(route.split('/')[0].toLowerCase())) isActive = true;
-          } else if (tabPath === 'projects') {
-            if (['upload', 'ytdownload', 'yt', 'uvr', 'spleeter', 'speak', 'callbouncer'].includes(route)) isActive = true;
+          } else if (tabPath === 'aiprojects') {
+            if (['upload', 'ytdownload', 'yt', 'uvr', 'spleeter', 'speak', 'callbouncer', 'aitrader', 'jobhunt', 'reachout', 'webmonitor', 'wm', 'mapsmobile', 'mobile'].includes(route)) isActive = true;
           } else if (tabPath === 'misc') {
-            if (['broadcom', 'ibm', 'sanmelia', 'wellsfargo', 'webmonitor', 'wk'].includes(route)) isActive = true;
+            if (['broadcom', 'ibm', 'sanmelia', 'wellsfargo', 'wk'].includes(route)) isActive = true;
           }
         }
 

@@ -615,6 +615,9 @@
     "/reachout/",
     "/aitrader",
     "/aitrader/",
+    "/aiprojects",
+    "/aiprojects.php",
+    "/aiprojects/",
     "/users",
     "/users/",
     "/users.php"

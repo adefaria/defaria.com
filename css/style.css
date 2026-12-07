@@ -466,12 +466,12 @@ a:hover {
   border-top: 3px solid var(--google-yellow);
 }
 
-/* Projects: Green */
-#tab-projects .link-card h3 {
+/* AI Projects: Green */
+#tab-aiprojects .link-card h3 {
   color: var(--google-green);
 }
 
-#tab-projects .link-card {
+#tab-aiprojects .link-card {
   border-top: 3px solid var(--google-green);
 }
 

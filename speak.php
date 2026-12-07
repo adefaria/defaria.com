@@ -285,11 +285,11 @@ include 'includes/frame_header.php';
 
 <main class="container">
     <div class="back-nav">
-        <a href="/projects" target="_top">
+        <a href="/aiprojects" target="_top">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <polyline points="15 18 9 12 15 6"></polyline>
             </svg>
-            Back to Projects
+            Back to AI Projects
         </a>
     </div>
 
