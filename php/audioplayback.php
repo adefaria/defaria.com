@@ -863,12 +863,14 @@ if (isset($_GET['ajax'])) {
         function logmsg(msg) {
             const fileType = 'Audio';
             const IPAddr = "<?php echo $displayIP; ?>";
+            const referer = <?php echo json_encode($_SERVER['HTTP_REFERER'] ?? ''); ?>;
 
             const data = {
                 IPAddr: IPAddr,
                 fileType: fileType,
                 file: audioFile,
                 msg: msg,
+                referer: referer,
             };
 
             const payload = JSON.stringify(data);

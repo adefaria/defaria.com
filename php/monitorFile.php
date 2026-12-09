@@ -1,6 +1,7 @@
 <?php
 // Use __DIR__ and realpath() to construct the absolute path
 require_once realpath(__DIR__ . '/ip_mapping.php');
+require_once realpath(__DIR__ . '/webmonitor_functions.php');
 
 $IPAddr = $_SERVER["REMOTE_ADDR"];
 $download = isset($_GET['download']) ? $_GET['download'] : null;
@@ -16,81 +17,6 @@ if (!$fsWebRoot) {
 function debug($message)
 {
     echo "<font color='red'>$message</font><br>";
-}
-
-/**
- * Gets the HTTP address (URL) of the document root.
- *
- * @return string The HTTP address of the document root (e.g., "https://www.example.com/").
- */
-function getDocumentRootHttpAddress(): string
-{
-    // Determine the protocol (http or https).
-    $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http';
-
-    // Get the host (domain name or IP address).
-    $host = $_SERVER['HTTP_HOST'] ?? null;
-
-    if (!$host) {
-        // Handle the case where the host is not available.
-        // This might happen in CLI scripts or unusual server configurations.
-        return "Unable to determine document root HTTP address.";
-    }
-
-    // Construct the document root HTTP address.
-    $documentRootHttpAddress = $protocol . '://' . $host . '/';
-
-    return $documentRootHttpAddress;
-}
-
-/**
- * Generates a full URL from a relative URL and the current request context.
- *
- * @param string $relativeUrl The relative URL (e.g., "path/to/resource", "../another/resource", "resource.php?param=value").
- * @return string The full URL, or null if the full URL could not be determined.
- */
-function getFullUrl(string $relativeUrl): ?string
-{
-    // Check if the input is already a full URL.
-    if (preg_match('/^(http|https):\/\//', $relativeUrl)) {
-        return $relativeUrl; // It's already a full URL.
-    }
-
-    // Get the current request's protocol, host, and directory.
-    $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http';
-    $host = $_SERVER['HTTP_HOST'] ?? null;
-    $requestUri = $_SERVER['REQUEST_URI'] ?? null;
-
-    if (!$host || !$requestUri) {
-        return null; // Unable to determine base URL components.
-    }
-
-    // Determine the base directory of the current request.
-    $pathParts = pathinfo($requestUri);
-    $basePath = $pathParts['dirname'];
-
-    // Handle root path
-    if ($basePath == "\\") {
-        $basePath = "";
-    }
-
-    // Build the base URL.
-    $baseUrl = $protocol . '://' . $host . $basePath;
-
-    // Handle relative URL parts (e.g., "..", ".").
-    $relativeParts = explode('/', $relativeUrl);
-    $baseParts = explode('/', $baseUrl);
-    $resultParts = $baseParts;
-
-    // Check if the relative URL starts with a slash
-    if (strpos($relativeUrl, '/') == 0) {
-        $absUrl = substr($relativeUrl, 1);
-        return getDocumentRootHttpAddress() . substr($relativeUrl, 1);
-    } else {
-        // If it doesn't start with a slash, append it to the referrer URL
-        // Get the referrer URL
-        return $_SERVER['HTTP_REFERER'] . $relativeUrl;
-    } // if
 }
 
 // --- Main ---
@@ -205,58 +131,12 @@ if (function_exists('fastcgi_finish_request')) {
     fastcgi_finish_request();
 }
 
-$msg = '<html><body>';
+// Only log and send WebMonitor email for non-audio/video accesses here;
+// audio/video files log "Started <file>" and send the email when playback actually begins.
+if (!$isAudioFile && !$isVideoFile) {
+    $me = isHomeLanClient($IPAddr, $ipMapping, $displayValue);
 
-$fullURL = getFullUrl($URL);
-
-if ($displayValue == $IPAddr) { // Corrected variable casing displayValue vs displayvalue
-    $msg .= "<h1>Somebody accessed $URL</h1>";
-} else {
-    $msg .= "<h1>$displayValue accessed $URL</h1>";
-}
-
-$msg .= "<p>Full URL: $fullURL</p>";
-$msg .= "<p>Here's what I know about them:</p>";
-
-$isHomeLan = (
-    ($myip && $IPAddr === $myip) ||
-    $IPAddr === '127.0.0.1' ||
-    $IPAddr === '::1' ||
-    str_starts_with($IPAddr, '192.168.') ||
-    str_starts_with($IPAddr, '10.') ||
-    (isset($ipMapping[$IPAddr]) && (str_contains($ipMapping[$IPAddr], 'Home LAN') || str_contains($ipMapping[$IPAddr], 'Andrew DeFaria'))) ||
-    str_contains($displayValue, 'Home LAN') ||
-    str_contains($displayValue, 'Andrew DeFaria')
-);
-
-$me = $isHomeLan;
-
-if (!$me && !$isPreview) {
-    if (isset($_SERVER['HTTP_REFERER']) && !empty($_SERVER['HTTP_REFERER'])) {
-        $msg .= "HTTP_REFERER: " . htmlspecialchars($_SERVER['HTTP_REFERER']) . "<br>";
-    } else {
-        $msg .= "HTTP_REFERER: URL Typed<br>";
-    }
-
-    foreach ($_SERVER as $key => $value) {
-        if (preg_match("/^REMOTE/", $key) || preg_match("/^HTTP_USER_AGENT/", $key)) {
-            $msg .= "$key: $value<br>";
-
-            if ($key == 'REMOTE_ADDR') {
-                exec("whois $value", $output, $result);
-
-                foreach ($output as $line) {
-                    $msg .= "$line<br>";
-                } // foreach
-            } // if
-        } // if
-    } // foreach
-
-    $histfile = fopen('/web/pm/.history', 'a');
-    $date = date(DATE_RFC822);
-
-    // Only log non-audio/video accesses here; audio/video files log "Started <file>" when playback actually begins
-    if (!$isAudioFile && !$isVideoFile) {
+    if (!$me && !$isPreview) {
         if ($download) {
             $verb = "Downloading";
         } elseif ($isImageFile) {
@@ -266,38 +146,10 @@ if (!$me && !$isPreview) {
         }
         $logMessage = "$verb " . basename($URL);
         log_playback($logMessage, $displayValue);
+
+        sendWebMonitorNotification($URL, $download ? 'downloaded' : 'accessed', $download ? 'downloaded' : 'accessed');
     }
-
-    // Logging to history file
-    $accessVerb = $download ? 'downloaded' : 'accessed';
-    fwrite($histfile, "$_SERVER[REMOTE_ADDR] $accessVerb $URL $date\n");
-    fclose($histfile);
-
-    $msg .= '</body></html>';
-
-    $headers = "MIME-Version: 1.0\r\n";
-    $headers .= "Content-type: text/html; charset=iso-8859-1\r\n";
-    $headers .= "From: WebMonitor <WebMonitor@DeFaria.com>";
-
-    if ($displayValue == $IPAddr) {
-        $subject = "Somebody just ";
-    } else {
-        $subject = "$displayValue just ";
-    } // if
-
-    if ($download) {
-        $subject .= "downloaded $URL";
-    } else {
-        $subject .= "accessed $URL";
-    } // if
-
-    // Replace IP address in the email subject and body with text from the mapping
-    $displayIP = replaceIpWithText($IPAddr, $ipMapping);
-    $subject = str_replace($IPAddr, $displayIP, $subject);
-    $msg = str_replace("REMOTE_ADDR: $_SERVER[REMOTE_ADDR]", "REMOTE_ADDR: $displayIP", $msg);
-
-    mail("andrew@defaria.com", $subject, $msg, $headers);
-} // if
+}
 
 exit;
 ?>
