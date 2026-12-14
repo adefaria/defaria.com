@@ -130,7 +130,7 @@
 
   <!-- Main Content -->
   <main class="main-content" style="padding: 0; display: flex; flex-direction: column;">
-    <iframe id="content-frame" name="content-frame" src="/welcome.php"
+    <iframe id="content-frame" name="content-frame" src="/welcome.php" allow="clipboard-read; clipboard-write"
       style="width: 100%; flex: 1; height: 100%; border: none; overflow: auto;"></iframe>
   </main>
 </div>
@@ -392,6 +392,10 @@
         page = '/jobhunt/index.php' + queryString;
       } else if (route === 'reachout') {
         page = '/reachout/index.php' + queryString;
+      } else if (route === 'aitrader') {
+        page = '/aitrader/?bypass=true';
+      } else if (route === 'fdb') {
+        page = '/fdb/?bypass=true';
       } else if (route === 'contact') {
         page = '/contact.php' + queryString;
       } else if (route === 'addresses') {
@@ -519,7 +523,7 @@
           } else if (tabPath === 'music') {
             if (['band', 'cos', 'bottomsup', 'bottomingout', 'arm', 'songbook', 'songs', 'nj80'].includes(route.split('/')[0].toLowerCase())) isActive = true;
           } else if (tabPath === 'aiprojects') {
-            if (['upload', 'ytdownload', 'yt', 'uvr', 'spleeter', 'speak', 'callbouncer', 'aitrader', 'jobhunt', 'reachout', 'webmonitor', 'wm', 'mapsmobile', 'mobile'].includes(route)) isActive = true;
+            if (['upload', 'ytdownload', 'yt', 'uvr', 'spleeter', 'speak', 'callbouncer', 'aitrader', 'fdb', 'jobhunt', 'reachout', 'webmonitor', 'wm', 'mapsmobile', 'mobile'].includes(route)) isActive = true;
           } else if (tabPath === 'misc') {
             if (['broadcom', 'ibm', 'sanmelia', 'wellsfargo', 'wk'].includes(route)) isActive = true;
           }

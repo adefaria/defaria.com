@@ -52,7 +52,7 @@ include 'includes/frame_header.php'; ?>
 $ai_project_links = [
     [
         'title' => 'AI Trader',
-        'url' => '/aitrader/',
+        'url' => '/?url=/aitrader',
         'desc' => 'Autonomous portfolio management driven by AI catalyst analysis and systematic risk guardrails.',
         'target' => '_top',
         'requires_login' => true,
@@ -73,8 +73,17 @@ $ai_project_links = [
         'desc' => '100% offline Android call firewall with wildcard, RegEx, and international country code blocking.'
     ],
     [
+        'title' => 'FDB',
+        'url' => '/?url=/fdb',
+        'desc' => 'Automated data broker privacy enforcement, legal deletion letters, MAPS reply interception, and re-appearance watchdog.',
+        'target' => '_top',
+        'requires_login' => true,
+        'icon_dark' => '/Icons/fdb-dark.svg',
+        'icon_light' => '/Icons/fdb-light.svg'
+    ],
+    [
         'title' => 'Job Hunt',
-        'url' => '/jobhunt',
+        'url' => '/?url=/jobhunt',
         'desc' => 'Track and manage job opportunities, applications, and interview pipelines.',
         'target' => '_top',
         'requires_login' => true,
@@ -89,7 +98,7 @@ $ai_project_links = [
     ],
     [
         'title' => 'Reach Out',
-        'url' => '/reachout',
+        'url' => '/?url=/reachout',
         'desc' => 'Professional networking, recruiter communications, and relationship management.',
         'target' => '_top',
         'requires_login' => true,
