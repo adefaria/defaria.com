@@ -616,6 +616,18 @@
       } else if (path.includes('/maps/')) {
         iconPath = '/maps/MAPS.png';
         type = 'image/png';
+      } else if (path.includes('/jobhunt/')) {
+        iconPath = '/jobhunt/favicon.svg';
+        type = 'image/svg+xml';
+      } else if (path.includes('/reachout/')) {
+        iconPath = '/reachout/favicon.svg';
+        type = 'image/svg+xml';
+      } else if (path.includes('/aitrader/')) {
+        iconPath = '/aitrader/favicon.svg';
+        type = 'image/svg+xml';
+      } else if (path.includes('/fdb/')) {
+        iconPath = '/fdb/favicon.svg';
+        type = 'image/svg+xml';
       }
 
       // Update standard icon
