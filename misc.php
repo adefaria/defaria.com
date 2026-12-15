@@ -2,6 +2,7 @@
 include 'includes/frame_header.php'; ?>
 <?php
 $hidden_links = [
+    ['title' => 'My Account', 'url' => '/account', 'desc' => 'Update your profile, email address, and change your password.', 'requires_login' => true],
     ['title' => 'Admin Users', 'url' => '/users', 'desc' => 'Manage authorized users, change passwords, and create accounts (Administrator only).', 'requires_login' => true],
     ['title' => 'IBM', 'url' => '/IBM', 'desc' => 'Problems with IBM support'],
     ['title' => 'SanMelia', 'url' => '/SanMelia', 'desc' => 'Beautiful apartment complex with terrible management - KEEP AWAY!'],

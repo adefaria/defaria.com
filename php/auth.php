@@ -45,10 +45,123 @@ class SiteAuth {
     }
 
     /**
+     * Authoritative catalog of restricted pages that can be assigned per-user.
+     * Admin ('andrew') always has access to all pages.
+     */
+    public static function getRestrictedPages() {
+        return [
+            'aitrader' => [
+                'label' => 'AI Trader',
+                'description' => 'Autonomous portfolio management & catalyst analysis',
+                'paths' => ['/aitrader'],
+                'url' => '/?url=/aitrader'
+            ],
+            'fdb' => [
+                'label' => 'FDB',
+                'description' => 'Data broker privacy enforcement dashboard',
+                'paths' => ['/fdb'],
+                'url' => '/?url=/fdb'
+            ],
+            'jobhunt' => [
+                'label' => 'Job Hunt',
+                'description' => 'Job opportunities and interview pipelines',
+                'paths' => ['/jobhunt'],
+                'url' => '/?url=/jobhunt'
+            ],
+            'reachout' => [
+                'label' => 'Reach Out',
+                'description' => 'Networking and relationship management',
+                'paths' => ['/reachout'],
+                'url' => '/?url=/reachout'
+            ],
+            'uvr' => [
+                'label' => "Andrew's Stem Splitter",
+                'description' => 'AI stem separation tool (UVR5)',
+                'paths' => ['/uvr', '/uvr-app', '/spleeter'],
+                'url' => '/uvr'
+            ],
+            'yt' => [
+                'label' => 'YouTube Download',
+                'description' => 'Download videos from YouTube',
+                'paths' => ['/yt', '/ytdownload'],
+                'url' => '/ytdownload'
+            ],
+            'upload' => [
+                'label' => 'File Upload',
+                'description' => 'File upload utility',
+                'paths' => ['/upload', '/upload.php'],
+                'url' => '/upload'
+            ],
+            'webmonitor' => [
+                'label' => 'Web Monitor',
+                'description' => 'Link view tracking and log viewer',
+                'paths' => ['/webmonitor', '/wm', '/php/logviewer.php'],
+                'url' => '/webmonitor'
+            ],
+            'dad' => [
+                'label' => 'Dad',
+                'description' => 'Private Dad section',
+                'paths' => ['/Dad'],
+                'url' => '/Dad'
+            ],
+            'danielle' => [
+                'label' => 'Danielle',
+                'description' => 'Private Danielle section',
+                'paths' => ['/Danielle'],
+                'url' => '/Danielle'
+            ],
+            'olga' => [
+                'label' => 'Olga',
+                'description' => 'Private Olga section',
+                'paths' => ['/Olga'],
+                'url' => '/Olga'
+            ],
+            'gd' => [
+                'label' => 'GD',
+                'description' => 'Private GD section',
+                'paths' => ['/GD'],
+                'url' => '/GD'
+            ],
+            'cvsadm' => [
+                'label' => 'CVS Admin',
+                'description' => 'CVS administration area',
+                'paths' => ['/cvsadm'],
+                'url' => '/cvsadm'
+            ],
+            'downloads' => [
+                'label' => 'Downloads',
+                'description' => 'Private downloads directory',
+                'paths' => ['/downloads'],
+                'url' => '/downloads'
+            ],
+            'privacy' => [
+                'label' => 'Privacy',
+                'description' => 'Private privacy files',
+                'paths' => ['/privacy'],
+                'url' => '/privacy'
+            ],
+            'secrets' => [
+                'label' => 'Secrets',
+                'description' => 'secrets.yml configuration file',
+                'paths' => ['/secrets.yml'],
+                'url' => '/secrets.yml'
+            ]
+        ];
+    }
+
+    /**
      * Add or update a user account.
      * If password is null or empty string, existing password hash is preserved.
+     * If email, allowedPages, or mustChangePassword are null, existing values are preserved.
      */
-    public static function saveUser($username, $password = null, $displayName = '') {
+    public static function saveUser(
+        $username,
+        $password = null,
+        $displayName = '',
+        $email = null,
+        $allowedPages = null,
+        $mustChangePassword = null
+    ) {
         $users = self::getUsers();
         $username = strtolower(trim($username));
         if (empty($username)) {
@@ -63,11 +176,28 @@ class SiteAuth {
         } else {
             return false;
         }
-        
+
+        $resolvedEmail = $email !== null ? trim((string)$email) : ($existing['email'] ?? '');
+
+        if ($allowedPages !== null) {
+            $validKeys = array_keys(self::getRestrictedPages());
+            $resolvedPages = array_values(array_unique(array_intersect((array)$allowedPages, $validKeys)));
+        } else {
+            $resolvedPages = $existing['allowed_pages'] ?? [];
+        }
+
+        $resolvedMustChange = $mustChangePassword !== null
+            ? (bool)$mustChangePassword
+            : (bool)($existing['must_change_password'] ?? false);
+
         $users[$username] = [
             'username' => $username,
             'display_name' => $displayName ?: ($existing['display_name'] ?? ucfirst($username)),
+            'email' => $resolvedEmail,
             'password_hash' => $hash,
+            'allowed_pages' => $resolvedPages,
+            'must_change_password' => $resolvedMustChange,
+            'created_at' => $existing['created_at'] ?? date('c'),
             'updated_at' => date('c')
         ];
 
@@ -75,6 +205,46 @@ class SiteAuth {
         file_put_contents(self::$usersFile, json_encode($users, JSON_PRETTY_PRINT));
         @chmod(self::$usersFile, 0660);
         return true;
+    }
+
+    /**
+     * Generate a readable random temporary password.
+     */
+    public static function generateTempPassword($length = 12) {
+        $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$%';
+        $max = strlen($chars) - 1;
+        $pwd = '';
+        for ($i = 0; $i < $length; $i++) {
+            $pwd .= $chars[random_int(0, $max)];
+        }
+        return $pwd;
+    }
+
+    /**
+     * Send welcome email to a newly created user with first-login password setup instructions.
+     */
+    public static function sendWelcomeEmail($email, $username, $displayName, $tempPassword) {
+        if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return false;
+        }
+
+        $name = $displayName ?: ucfirst($username);
+        $subject = 'Your defaria.com Account Has Been Created';
+        $body = "Hello {$name},\n\n"
+            . "An account has been created for you on defaria.com.\n\n"
+            . "Username: {$username}\n"
+            . "Temporary Password: {$tempPassword}\n"
+            . "Login URL: https://defaria.com/login.php\n\n"
+            . "Important: When you log in for the first time, you will be asked to set your own password. "
+            . "You can also change your password at any time from your My Account page (https://defaria.com/account.php).\n\n"
+            . "Regards,\n"
+            . "Andrew DeFaria\n";
+
+        $headers = "From: Andrew DeFaria <andrew@defaria.com>\r\n"
+            . "Reply-To: andrew@defaria.com\r\n"
+            . "Content-Type: text/plain; charset=UTF-8\r\n";
+
+        return @mail($email, $subject, $body, $headers);
     }
 
     /**
@@ -294,20 +464,110 @@ class SiteAuth {
     }
 
     /**
-     * Comprehensive access check for a request.
-     * Returns true if access is granted, false if rejected (401).
+     * Normalize a URI to a canonical clean path.
      */
-    public static function verifyAccess($uri, $cookieValue = null) {
-        // 1. If public by allowlist, allow access unconditionally
+    public static function normalizePath($uri) {
+        $path = parse_url($uri, PHP_URL_PATH);
+        if (!$path) {
+            $path = '/';
+        }
+        return '/' . ltrim($path, '/');
+    }
+
+    /**
+     * Check if a URI matches any pattern in a list (exact, trailing slash, .php, or sub-path).
+     */
+    public static function pathMatchesAny($uri, array $patterns) {
+        $path = self::normalizePath($uri);
+        $lowerPath = strtolower($path);
+
+        foreach ($patterns as $pattern) {
+            $normPattern = '/' . ltrim($pattern, '/');
+            $lowerPattern = strtolower($normPattern);
+            $trimmedPattern = rtrim($lowerPattern, '/');
+
+            if ($lowerPath === $lowerPattern || $lowerPath === $trimmedPattern) {
+                return true;
+            }
+            if ($trimmedPattern !== '' && str_starts_with($lowerPath, $trimmedPattern . '/')) {
+                return true;
+            }
+            if (!str_ends_with($lowerPattern, '.php') && $lowerPath === $trimmedPattern . '.php') {
+                return true;
+            }
+            if (str_ends_with($lowerPattern, '.php') && $lowerPath === substr($lowerPattern, 0, -4)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Check whether an authenticated user is authorized to access a given URI.
+     */
+    public static function canUserAccess($user, $uri) {
+        if (!$user) {
+            return false;
+        }
+
+        if (self::isAdmin($user)) {
+            return true;
+        }
+
         if (self::isPublicPath($uri)) {
             return true;
         }
 
-        // 2. If private, check valid authentication cookie
-        if (!empty($cookieValue) && self::verifyCookie($cookieValue)) {
+        // Any authenticated user can access their own account management page
+        if (self::pathMatchesAny($uri, ['/account', '/account.php'])) {
             return true;
         }
 
+        // User administration is strictly for admin ('andrew')
+        if (self::pathMatchesAny($uri, ['/users', '/users.php'])) {
+            return false;
+        }
+
+        $allowedPages = $user['allowed_pages'] ?? [];
+        if (!is_array($allowedPages) || empty($allowedPages)) {
+            return false;
+        }
+
+        $restrictedPages = self::getRestrictedPages();
+        foreach ($allowedPages as $pageKey) {
+            if (isset($restrictedPages[$pageKey]) && self::pathMatchesAny($uri, $restrictedPages[$pageKey]['paths'])) {
+                return true;
+            }
+        }
+
         return false;
+    }
+
+    /**
+     * Detailed access check returning HTTP status (200, 401, or 403) and user info.
+     */
+    public static function checkAccess($uri, $cookieValue = null) {
+        if (self::isPublicPath($uri)) {
+            return ['allowed' => true, 'status' => 200, 'user' => null];
+        }
+
+        $user = !empty($cookieValue) ? self::verifyCookie($cookieValue) : false;
+        if (!$user) {
+            return ['allowed' => false, 'status' => 401, 'user' => null];
+        }
+
+        if (self::canUserAccess($user, $uri)) {
+            return ['allowed' => true, 'status' => 200, 'user' => $user];
+        }
+
+        return ['allowed' => false, 'status' => 403, 'user' => $user];
+    }
+
+    /**
+     * Comprehensive access check for a request.
+     * Returns true if access is granted, false if rejected.
+     */
+    public static function verifyAccess($uri, $cookieValue = null) {
+        return self::checkAccess($uri, $cookieValue)['allowed'];
     }
 }

@@ -27,12 +27,13 @@ if (!$cookieValue && !empty($_SERVER['HTTP_COOKIE'])) {
 }
 
 // Perform verification
-if (SiteAuth::verifyAccess($targetUri, $cookieValue)) {
+$access = SiteAuth::checkAccess($targetUri, $cookieValue);
+if ($access['allowed']) {
     http_response_code(200);
     header('X-Auth-Status: Authorized');
     exit;
 } else {
-    http_response_code(401);
-    header('X-Auth-Status: Denied');
+    http_response_code($access['status']);
+    header('X-Auth-Status: ' . ($access['status'] === 403 ? 'Forbidden' : 'Denied'));
     exit;
 }

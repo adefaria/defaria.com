@@ -41,6 +41,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $user = SiteAuth::authenticate($username, $password);
         if ($user) {
             SiteAuth::setAuthCookie($username, $remember);
+            if (!empty($user['must_change_password'])) {
+                $setupUrl = '/account.php?setup=1' . ($safeRedirect !== '/' ? '&redirect=' . urlencode($safeRedirect) : '');
+                header("Location: " . $setupUrl);
+                exit;
+            }
             // If in iframe and redirecting to /, we can notify top or redirect
             header("Location: " . $safeRedirect);
             exit;
@@ -88,6 +93,14 @@ include 'includes/frame_header.php';
                 <a href="<?php echo htmlspecialchars($safeRedirect); ?>" class="btn-primary" style="display: block; margin-bottom: 12px; text-decoration: none;">
                     Continue to <?php echo htmlspecialchars($safeRedirect); ?>
                 </a>
+                <a href="/account.php" class="btn-secondary" style="display: block; margin-bottom: 12px; text-decoration: none;">
+                    My Account &amp; Password
+                </a>
+                <?php if (SiteAuth::isAdmin($currentUser)): ?>
+                    <a href="/users.php" class="btn-secondary" style="display: block; margin-bottom: 12px; text-decoration: none;">
+                        Admin Users
+                    </a>
+                <?php endif; ?>
                 <form method="post" action="/login.php">
                     <input type="hidden" name="action" value="logout">
                     <button type="submit" class="btn-secondary" style="width: 100%;">Log Out</button>

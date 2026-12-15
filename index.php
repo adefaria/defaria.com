@@ -450,6 +450,8 @@
         page = '/rockready/?bypass=true';
       } else if (route === 'webmonitor' || route === 'wm') {
         page = '/php/logviewer.php' + queryString;
+      } else if (route === 'account' || route === 'account.php') {
+        page = '/account.php' + queryString;
       } else if (route === 'users' || route === 'users.php') {
         page = '/users.php' + queryString;
       } else if (route.toLowerCase() === 'tmp') {

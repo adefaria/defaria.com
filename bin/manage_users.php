@@ -19,24 +19,28 @@ switch ($cmd) {
     case 'list':
         $users = SiteAuth::getUsers();
         echo "Registered Authorized Users (" . count($users) . "):\n";
-        echo str_repeat('-', 60) . "\n";
-        printf("%-15s | %-20s | %s\n", "Username", "Display Name", "Last Updated");
-        echo str_repeat('-', 60) . "\n";
+        echo str_repeat('-', 95) . "\n";
+        printf("%-15s | %-20s | %-25s | %s\n", "Username", "Display Name", "Email", "Allowed Pages");
+        echo str_repeat('-', 95) . "\n";
         foreach ($users as $u) {
-            printf("%-15s | %-20s | %s\n", $u['username'], $u['display_name'] ?? '', $u['updated_at'] ?? 'N/A');
+            $pages = SiteAuth::isAdmin($u)
+                ? 'ALL (Admin)'
+                : (empty($u['allowed_pages']) ? 'None' : implode(', ', $u['allowed_pages']));
+            printf("%-15s | %-20s | %-25s | %s\n", $u['username'], $u['display_name'] ?? '', $u['email'] ?? '', $pages);
         }
-        echo str_repeat('-', 60) . "\n";
+        echo str_repeat('-', 95) . "\n";
         break;
 
     case 'add':
         if ($argc < 4) {
-            echo "Usage: php manage_users.php add <username> <password> [displayName]\n";
+            echo "Usage: php manage_users.php add <username> <password> [displayName] [email]\n";
             exit(1);
         }
         $user = $argv[2];
         $pass = $argv[3];
         $name = $argv[4] ?? ucfirst($user);
-        SiteAuth::saveUser($user, $pass, $name);
+        $email = $argv[5] ?? '';
+        SiteAuth::saveUser($user, $pass, $name, $email);
         echo "✓ User '$user' ($name) successfully saved with Argon2id hash.\n";
         break;
 
