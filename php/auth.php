@@ -97,54 +97,6 @@ class SiteAuth {
                 'description' => 'Link view tracking and log viewer',
                 'paths' => ['/webmonitor', '/wm', '/php/logviewer.php'],
                 'url' => '/webmonitor'
-            ],
-            'dad' => [
-                'label' => 'Dad',
-                'description' => 'Private Dad section',
-                'paths' => ['/Dad'],
-                'url' => '/Dad'
-            ],
-            'danielle' => [
-                'label' => 'Danielle',
-                'description' => 'Private Danielle section',
-                'paths' => ['/Danielle'],
-                'url' => '/Danielle'
-            ],
-            'olga' => [
-                'label' => 'Olga',
-                'description' => 'Private Olga section',
-                'paths' => ['/Olga'],
-                'url' => '/Olga'
-            ],
-            'gd' => [
-                'label' => 'GD',
-                'description' => 'Private GD section',
-                'paths' => ['/GD'],
-                'url' => '/GD'
-            ],
-            'cvsadm' => [
-                'label' => 'CVS Admin',
-                'description' => 'CVS administration area',
-                'paths' => ['/cvsadm'],
-                'url' => '/cvsadm'
-            ],
-            'downloads' => [
-                'label' => 'Downloads',
-                'description' => 'Private downloads directory',
-                'paths' => ['/downloads'],
-                'url' => '/downloads'
-            ],
-            'privacy' => [
-                'label' => 'Privacy',
-                'description' => 'Private privacy files',
-                'paths' => ['/privacy'],
-                'url' => '/privacy'
-            ],
-            'secrets' => [
-                'label' => 'Secrets',
-                'description' => 'secrets.yml configuration file',
-                'paths' => ['/secrets.yml'],
-                'url' => '/secrets.yml'
             ]
         ];
     }
