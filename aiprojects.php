@@ -73,6 +73,13 @@ $ai_project_links = [
         'desc' => '100% offline Android call firewall with wildcard, RegEx, and international country code blocking.'
     ],
     [
+        'title' => 'Daily Briefing',
+        'url' => '/?url=/briefing',
+        'target' => '_top',
+        'desc' => 'Morning executive summary of unread emails, calendar schedule, tasks, JobHunt/ReachOut activity, and AI Trader status.',
+        'requires_login' => true
+    ],
+    [
         'title' => 'FDB',
         'url' => '/?url=/fdb',
         'desc' => 'Automated data broker privacy enforcement, legal deletion letters, MAPS reply interception, and re-appearance watchdog.',

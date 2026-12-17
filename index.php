@@ -396,6 +396,8 @@
         page = '/aitrader/?bypass=true';
       } else if (route === 'fdb') {
         page = '/fdb/?bypass=true';
+      } else if (route === 'briefing') {
+        page = '/briefing/?bypass=true';
       } else if (route === 'contact') {
         page = '/contact.php' + queryString;
       } else if (route === 'addresses') {
@@ -525,7 +527,7 @@
           } else if (tabPath === 'music') {
             if (['band', 'cos', 'bottomsup', 'bottomingout', 'arm', 'songbook', 'songs', 'nj80'].includes(route.split('/')[0].toLowerCase())) isActive = true;
           } else if (tabPath === 'aiprojects') {
-            if (['upload', 'ytdownload', 'yt', 'uvr', 'spleeter', 'speak', 'callbouncer', 'aitrader', 'fdb', 'jobhunt', 'reachout', 'webmonitor', 'wm', 'mapsmobile', 'mobile'].includes(route)) isActive = true;
+            if (['upload', 'ytdownload', 'yt', 'uvr', 'spleeter', 'speak', 'callbouncer', 'aitrader', 'briefing', 'fdb', 'jobhunt', 'reachout', 'webmonitor', 'wm', 'mapsmobile', 'mobile'].includes(route)) isActive = true;
           } else if (tabPath === 'misc') {
             if (['broadcom', 'ibm', 'sanmelia', 'wellsfargo', 'wk'].includes(route)) isActive = true;
           }

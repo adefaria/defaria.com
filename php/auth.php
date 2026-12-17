@@ -56,6 +56,12 @@ class SiteAuth {
                 'paths' => ['/aitrader'],
                 'url' => '/?url=/aitrader'
             ],
+            'briefing' => [
+                'label' => 'Daily Briefing',
+                'description' => 'Morning executive summary of emails, schedule, tasks, and AI systems',
+                'paths' => ['/briefing'],
+                'url' => '/?url=/briefing'
+            ],
             'fdb' => [
                 'label' => 'FDB',
                 'description' => 'Data broker privacy enforcement dashboard',
