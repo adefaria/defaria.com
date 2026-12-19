@@ -397,7 +397,7 @@
       } else if (route === 'fdb') {
         page = '/fdb/?bypass=true';
       } else if (route === 'briefing') {
-        page = '/briefing/?bypass=true';
+        page = '/briefing/?bypass=true&cb=' + new Date().getTime();
       } else if (route === 'contact') {
         page = '/contact.php' + queryString;
       } else if (route === 'addresses') {
