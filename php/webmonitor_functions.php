@@ -70,6 +70,98 @@ function isHomeLanClient(string $ipAddr, array $ipMapping, string $displayValue)
 }
 
 /**
+ * Fetches geolocation metadata for an IP address from ipinfo.io.
+ *
+ * @param string $ipAddr
+ * @return array|null Decoded JSON payload, or null on failure/invalid IP.
+ */
+function getIpGeolocation(string $ipAddr): ?array
+{
+    if (!filter_var($ipAddr, FILTER_VALIDATE_IP) || !function_exists('curl_init')) {
+        return null;
+    }
+
+    $ch = curl_init('https://ipinfo.io/' . rawurlencode($ipAddr) . '/json');
+    if ($ch === false) {
+        return null;
+    }
+
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 2,
+        CURLOPT_TIMEOUT => 3,
+        CURLOPT_HTTPHEADER => ['Accept: application/json'],
+        CURLOPT_USERAGENT => 'WebMonitor/1.0',
+    ]);
+
+    $response = curl_exec($ch);
+    $statusCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    if (!is_string($response) || $response === '' || $statusCode !== 200) {
+        return null;
+    }
+
+    $data = json_decode($response, true);
+    if (!is_array($data) || !empty($data['bogon']) || isset($data['error'])) {
+        return null;
+    }
+
+    return $data;
+}
+
+/**
+ * Formats ipinfo.io geolocation metadata as an HTML snippet for WebMonitor emails.
+ *
+ * @param array $geo
+ * @return string
+ */
+function formatIpGeolocationHtml(array $geo): string
+{
+    $locationParts = array_filter([
+        $geo['city'] ?? null,
+        $geo['region'] ?? null,
+        $geo['postal'] ?? null,
+        $geo['country'] ?? null,
+    ], fn($v) => is_string($v) && $v !== '');
+
+    $rows = [];
+    if ($locationParts) {
+        $rows['Location'] = implode(', ', $locationParts);
+    }
+    if (!empty($geo['hostname'])) {
+        $rows['Hostname'] = (string)$geo['hostname'];
+    }
+    if (!empty($geo['org'])) {
+        $rows['Organization'] = (string)$geo['org'];
+    }
+    if (!empty($geo['timezone'])) {
+        $rows['Timezone'] = (string)$geo['timezone'];
+    }
+    if (!empty($geo['loc'])) {
+        $rows['Coordinates'] = (string)$geo['loc'];
+    }
+
+    if (!$rows) {
+        return '';
+    }
+
+    $html = "<p><strong>Geolocation (ipinfo.io):</strong><br>";
+    foreach ($rows as $label => $val) {
+        $safeVal = htmlspecialchars($val, ENT_QUOTES, 'UTF-8');
+        if ($label === 'Coordinates') {
+            $mapUrl = 'https://www.google.com/maps?q=' . rawurlencode($val);
+            $html .= "$label: <a href=\"" . htmlspecialchars($mapUrl, ENT_QUOTES, 'UTF-8') . "\">$safeVal</a><br>";
+        } else {
+            $html .= "$label: $safeVal<br>";
+        }
+    }
+    $html .= "</p>";
+
+    return $html;
+}
+
+/**
  * Logs access to .history and sends a WebMonitor email notification if the client
  * is not on the home LAN and is not a preview/scraper bot.
  *
@@ -132,6 +224,11 @@ function sendWebMonitorNotification(
             $msg .= "$key: $value<br>";
 
             if ($key === 'REMOTE_ADDR') {
+                $geo = getIpGeolocation($value);
+                if ($geo !== null) {
+                    $msg .= formatIpGeolocationHtml($geo);
+                }
+
                 $output = [];
                 $result = 0;
                 exec("whois " . escapeshellarg($value), $output, $result);
