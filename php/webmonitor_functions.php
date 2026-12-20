@@ -77,28 +77,54 @@ function isHomeLanClient(string $ipAddr, array $ipMapping, string $displayValue)
  */
 function getIpGeolocation(string $ipAddr): ?array
 {
-    if (!filter_var($ipAddr, FILTER_VALIDATE_IP) || !function_exists('curl_init')) {
+    if (!filter_var($ipAddr, FILTER_VALIDATE_IP)) {
         return null;
     }
 
-    $ch = curl_init('https://ipinfo.io/' . rawurlencode($ipAddr) . '/json');
-    if ($ch === false) {
-        return null;
+    $url = 'https://ipinfo.io/' . rawurlencode($ipAddr) . '/json';
+    $response = false;
+
+    if (function_exists('curl_init')) {
+        $ch = curl_init($url);
+        if ($ch !== false) {
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_CONNECTTIMEOUT => 2,
+                CURLOPT_TIMEOUT => 3,
+                CURLOPT_HTTPHEADER => ['Accept: application/json'],
+                CURLOPT_USERAGENT => 'WebMonitor/1.0',
+            ]);
+
+            $body = curl_exec($ch);
+            $statusCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+
+            if (is_string($body) && $statusCode === 200) {
+                $response = $body;
+            }
+        }
+    } elseif (ini_get('allow_url_fopen')) {
+        $context = stream_context_create([
+            'http' => [
+                'method' => 'GET',
+                'timeout' => 3,
+                'header' => "Accept: application/json\r\nUser-Agent: WebMonitor/1.0\r\n",
+            ],
+        ]);
+        $body = @file_get_contents($url, false, $context);
+        if (is_string($body)) {
+            $response = $body;
+        }
+    } else {
+        $output = [];
+        $result = 0;
+        exec('curl -fsS --connect-timeout 2 --max-time 3 -H "Accept: application/json" ' . escapeshellarg($url), $output, $result);
+        if ($result === 0 && !empty($output)) {
+            $response = implode("\n", $output);
+        }
     }
 
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_CONNECTTIMEOUT => 2,
-        CURLOPT_TIMEOUT => 3,
-        CURLOPT_HTTPHEADER => ['Accept: application/json'],
-        CURLOPT_USERAGENT => 'WebMonitor/1.0',
-    ]);
-
-    $response = curl_exec($ch);
-    $statusCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
-
-    if (!is_string($response) || $response === '' || $statusCode !== 200) {
+    if (!is_string($response) || $response === '') {
         return null;
     }
 
