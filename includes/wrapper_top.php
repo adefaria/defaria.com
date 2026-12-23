@@ -88,9 +88,9 @@
         <form method="post" action="javascript:void(0);" name="address" onsubmit="return checkaddress(this, 'andrew');"
             class="email-form">
             <label for="email" class="email-label">Can you email me?</label>
-            <input type="text" id="email" name="email" value="Type your email address and hit return"
-                onfocus="if(this.value=='Type your email address and hit return') this.value='';"
-                onblur="if(this.value=='') this.value='Type your email address and hit return';" class="email-input-box"
+            <input type="text" id="email" name="email" placeholder="Type your email address and hit return"
+                onfocus="this.placeholder = '';"
+                onblur="this.placeholder = 'Type your email address and hit return';" class="email-input-box"
                 data-bwignore="true" autocomplete="off">
         </form>
     </div>
